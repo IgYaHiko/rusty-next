@@ -461,7 +461,7 @@ export default function DashboardPage() {
                         </div>
                         <span className="text-blue-200/70">Status</span>
                         <span className="text-white ml-auto">
-                          {displayVerified ? 'Verified ✅' : 'Not Verified'}
+                          {displayVerified ? 'Verified ' : 'Not Verified'}
                         </span>
                       </div>
                     </div>
@@ -642,15 +642,15 @@ export default function DashboardPage() {
                   <Rocket className="h-4 w-4 mr-2" />
                   Send Assets
                 </Button>
-                <Button variant="outline" className="w-full border-blue-500/20 text-blue-300 hover:bg-blue-500/10 h-11">
+                <Button variant="default" className="w-full  h-11">
                   <Shield className="h-4 w-4 mr-2" />
                   Stake Tokens
                 </Button>
-                <Button variant="outline" className="w-full border-blue-500/20 text-blue-300 hover:bg-blue-500/10 h-11">
+                <Button variant="default" className="w-full  h-11">
                   <Globe className="h-4 w-4 mr-2" />
                   Bridge Assets
                 </Button>
-                <Button variant="outline" className="w-full border-blue-500/20 text-blue-300 hover:bg-blue-500/10 h-11">
+                <Button variant="default" className="w-full  h-11">
                   <PieChart className="h-4 w-4 mr-2" />
                   View Analytics
                 </Button>
