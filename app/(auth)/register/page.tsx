@@ -3,13 +3,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Loader2, Zap, Shield, Sparkles, Rocket, Globe, Star } from "lucide-react";
+import { Eye, EyeOff, Loader2, Zap, Sparkles, Rocket, Star } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {authService} from "@/services/auth-services"
+import { authService } from "@/services/auth-services";
 import {
   Card,
   CardContent,
@@ -19,8 +21,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 
 // Floating SVG Components
 const FloatingPlanet = ({ className, size, color, delay }: any) => (
@@ -149,6 +149,7 @@ const FloatingStar = ({ className, delay }: any) => (
 );
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -159,37 +160,60 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
-  const route = useRouter()
+  const [error, setError] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
+    setError(null);
   };
 
- const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  if (!agreeTerms) return;
+    // Validation
+    if (!agreeTerms) {
+      setError("Please agree to the Terms & Privacy Policy");
+      return;
+    }
 
-  setIsLoading(true);
+    if (form.password !== form.passwordConfirm) {
+      setError("Passwords do not match");
+      return;
+    }
 
-  try {
-    const response = await authService.register({
-      name: form.name,
-      email: form.email,
-      password: form.password,
-      passwordConfirm: form.passwordConfirm
-    });
-    toast.success("Register successfully");
-    console.log("Registration success:", response);
-    route.push("/login")
-    
-  } catch (error: any) {
-    console.error("Registration failed:", error);
-    alert(error.message || "Registration failed");
-  } finally {
-    setIsLoading(false);
-  }
-};
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await authService.register({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        passwordConfirm: form.passwordConfirm,
+      });
+
+      if (response.status === "success") {
+        toast.success("Registration successful! Please login.");
+        router.push("/login?registered=true");
+      } else {
+        setError(response.message || "Registration failed");
+        toast.error(response.message || "Registration failed");
+      }
+    } catch (error: any) {
+      console.error("Registration failed:", error);
+      const errorMessage = error.message || "Registration failed. Please try again.";
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center bg-[#0a0e1a] overflow-hidden p-4">
       {/* Background Pattern */}
@@ -281,6 +305,17 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4 px-6">
+              {/* Error Message */}
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg p-3"
+                >
+                  {error}
+                </motion.div>
+              )}
+
               <div className="space-y-1.5">
                 <Label htmlFor="name" className="text-blue-200/90 text-sm font-medium">
                   Full Name
@@ -418,7 +453,7 @@ export default function RegisterPage() {
               </div>
             </CardContent>
 
-            <CardFooter className="flex flex-col space-y-4 px-6 border-none pb-6 pt-2">
+            <CardFooter className="flex flex-col space-y-4 border-none px-6 pb-6 pt-2">
               <Button
                 type="submit"
                 disabled={isLoading || !agreeTerms}

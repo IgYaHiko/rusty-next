@@ -1,7 +1,7 @@
 // app/login/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, Key, Fingerprint, Globe, Lock } from "lucide-react";
@@ -19,8 +19,9 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { authService } from "@/services/auth-services";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast, Toaster } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 // Floating SVG Components (same as register page)
 const FloatingPlanet = ({ className, size, color, delay }: any) => (
@@ -128,31 +129,42 @@ export default function LoginPage() {
     email: "",
     password: "",
   });
+  const searchParams = useSearchParams();
+  const { login, isLoading, error, isAuthenticated } = useAuth();
   const route = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+ useEffect(() => {
+    const registered = searchParams.get("registered");
+    if (registered) {
+      setSuccessMessage("Registration successful! Please login.");
+    }
+  }, [searchParams]);
 
+
+   useEffect(() => {
+    if (isAuthenticated) {
+      route.push("/dashboard");
+    }
+  }, [isAuthenticated, route]);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.id]: e.target.value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!rememberMe) return;
-    setIsLoading(true);
-    try {
-      const response = await authService.login({
-         email: form.email,
-         password: form.password
-      })
-      toast.success("Login Successfullly")
-      console.log("Login successfullt", response)
+    e.preventDefault();
+    setSuccessMessage("");
+    
+    const success = await login({
+      email: form.email,
+      password: form.password,
+    });
+
+    if (success) {
       route.push("/dashboard")
-      
-      
-    } catch (error:any) {
-        
+      toast.success("Login successful")
+      console.log("Login successful");
     }
   };
 

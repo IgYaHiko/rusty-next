@@ -5,11 +5,11 @@ import { useEffect } from "react"
 
 const page = () => {
   const route = useRouter()
- /*  useEffect(() => {
+  useEffect(() => {
     setTimeout(()=> {
       route.push("/register")
     },0)
-  },[]) */
+  },[]) 
   return (
     <div>page</div>
   )
